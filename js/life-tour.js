@@ -51,14 +51,19 @@
     const bars = Math.max(2, Math.ceil(seconds / (4 * BEAT)));
     return d.layout === "spread" ? Math.min(bars, 12) : bars;
   };
-  const steps = [{ t: "title", start: 0, beats: 8 }];
-  let cursor = 8;
+  // The film clip plays first and last. Steps: intro film, title card, the photos, outro film, closing card.
+  const filmEl = document.getElementById("tourFilm");
+  const FILM_BEATS = 19;         // 8.7 seconds of film, rounded up to whole beats
+  const SB = 2;                  // index of the first photo step
+  const steps = [{ t: "intro", start: 0, beats: FILM_BEATS }, { t: "title", start: FILM_BEATS, beats: 8 }];
+  let cursor = FILM_BEATS + 8;
   data.forEach((d, i) => {
     const beats = barsFor(d) * 4;
     steps.push({ t: "slide", i, start: cursor, beats });
     cursor += beats;
   });
-  steps.push({ t: "end", start: cursor, beats: 0 });
+  steps.push({ t: "outro", start: cursor, beats: FILM_BEATS });
+  steps.push({ t: "end", start: cursor + FILM_BEATS, beats: 0 });
   const stepStart = (n) => beatTime(steps[n].start);
 
   const iconPause = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
@@ -135,7 +140,7 @@
     img.alt = d.alt;
     img.decoding = "async";
     img.dataset.src = d.src;
-    const stepMs = steps[i + 1].beats * BEAT * 1000;
+    const stepMs = steps[i + SB].beats * BEAT * 1000;
     el.style.setProperty("--ms", Math.round(stepMs + 900) + "ms");
     if (d.layout === "spread") {
       el.classList.add("is-spread");
@@ -199,7 +204,7 @@
   const segEls = data.map((_, i) => {
     const s = document.createElement("span");
     s.className = "tour__seg";
-    s.style.setProperty("--ms", Math.round(steps[i + 1].beats * BEAT * 1000) + "ms");
+    s.style.setProperty("--ms", Math.round(steps[i + SB].beats * BEAT * 1000) + "ms");
     s.appendChild(document.createElement("i"));
     segsWrap.appendChild(s);
     return s;
@@ -313,6 +318,14 @@
     tour.classList.toggle("has-long", s.t === "slide" && isLong(data[s.i]));
     tour.classList.toggle("has-xlong", s.t === "slide" && !!data[s.i].title && textLen(data[s.i]) > 500);
     if (s.t === "slide" && slideEls[s.i]._mosaic) layoutMosaic(slideEls[s.i]);
+    const filmOn = s.t === "intro" || s.t === "outro";
+    if (filmEl) {
+      filmEl.classList.toggle("is-on", filmOn);
+      if (filmOn) {
+        try { filmEl.currentTime = 0; } catch (e) { /* not ready yet */ }
+        if (!paused) { const pr = filmEl.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      } else filmEl.pause();
+    }
     titleCard.classList.toggle("is-on", s.t === "title");
     endCard.classList.toggle("is-on", s.t === "end");
 
@@ -362,14 +375,14 @@
 
     segEls.forEach((seg, i) => {
       seg.classList.remove("is-active", "is-done");
-      if (s.t === "end" || (s.t === "slide" && i < s.i)) seg.classList.add("is-done");
+      if (s.t === "end" || s.t === "outro" || (s.t === "slide" && i < s.i)) seg.classList.add("is-done");
       if (s.t === "slide" && i === s.i) {
         void seg.offsetWidth;
         seg.classList.add("is-active");
       }
     });
 
-    prevBtn.style.visibility = n <= 1 ? "hidden" : "visible";
+    prevBtn.style.visibility = n <= SB ? "hidden" : "visible";
     nextBtn.style.visibility = s.t === "end" ? "hidden" : "visible";
   };
 
@@ -402,6 +415,7 @@
     tour.classList.toggle("is-paused", p);
     playBtn.innerHTML = p ? iconPlay : iconPause;
     playBtn.setAttribute("aria-label", p ? "Play" : "Pause");
+    if (filmEl && filmEl.classList.contains("is-on")) { if (p) filmEl.pause(); else { const pr = filmEl.play(); if (pr && pr.catch) pr.catch(() => {}); } }
     if (ctx) {
       if (p) ctx.suspend();
       else ctx.resume();
@@ -424,6 +438,7 @@
     window.dispatchEvent(new Event("molteno:tour-open"));
     document.body.style.overflow = "hidden";
     slideEls.forEach((el) => el.classList.remove("is-active"));
+    if (filmEl && !filmEl.getAttribute("src")) filmEl.src = filmEl.dataset.src;
     load(0);
     load(1);
 
@@ -471,6 +486,7 @@
     setTimeout(() => {
       if (isOpen) return;
       slideEls.forEach((el) => el.classList.remove("is-active"));
+      if (filmEl) { filmEl.pause(); filmEl.classList.remove("is-on"); }
       titleCard.classList.remove("is-on");
       endCard.classList.remove("is-on");
       caption.classList.remove("is-on", "is-long", "is-xlong");
@@ -514,7 +530,7 @@
     if (e.key === "Escape") close();
     else if (e.key === " " && e.target === document.body) { e.preventDefault(); setPaused(!paused); }
     else if (e.key === "ArrowRight") seekToStep(cur + 1);
-    else if (e.key === "ArrowLeft" && cur > 1) seekToStep(cur - 1);
+    else if (e.key === "ArrowLeft" && cur > SB) seekToStep(cur - 1);
   });
 
   // exposed for testing

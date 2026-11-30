@@ -42,6 +42,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- timeline: how many bars each photo stays ----
+  const isLong = (d) => !!d.title || !!d.long;
   const textLen = (d) => (d.title || "").length + (d.subtitle || "").length + (d.cap || "").length;
   const barsFor = (d) => {
     if (d.bars) return d.bars;
@@ -308,7 +309,7 @@
       }
       el.classList.toggle("is-active", on);
     });
-    tour.classList.toggle("has-long", s.t === "slide" && !!data[s.i].title);
+    tour.classList.toggle("has-long", s.t === "slide" && isLong(data[s.i]));
     tour.classList.toggle("has-xlong", s.t === "slide" && !!data[s.i].title && textLen(data[s.i]) > 500);
     if (s.t === "slide" && slideEls[s.i]._mosaic) layoutMosaic(slideEls[s.i]);
     titleCard.classList.toggle("is-on", s.t === "title");
@@ -324,7 +325,8 @@
         const d = data[s.i];
         captionNo.textContent = "No. " + String(s.i + 1).padStart(2, "0") + " / " + String(data.length).padStart(2, "0");
         captionText.textContent = "";
-        caption.classList.toggle("is-long", !!d.title);
+        caption.classList.toggle("is-long", isLong(d));
+        caption.classList.toggle("is-plainlong", !d.title && !!d.long);
         caption.classList.toggle("is-xlong", !!d.title && textLen(d) > 500);
         if (d.title) {
           const hd = document.createElement("span");

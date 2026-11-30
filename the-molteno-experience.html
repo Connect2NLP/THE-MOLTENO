@@ -235,6 +235,8 @@
     transition: opacity 0.72s ease, visibility 0.72s;
   }
   .tour__card.is-on { opacity: 1; visibility: visible; }
+  /* The film shows through the title and closing cards, under a dark gradient so the lettering stays easy to read */
+  .tour__card--title, .tour__card--end { background: linear-gradient(180deg, rgba(4, 8, 12, 0.5) 0%, rgba(4, 8, 12, 0.34) 42%, rgba(4, 8, 12, 0.78) 100%), radial-gradient(ellipse at center, rgba(4, 8, 12, 0.18) 0%, rgba(4, 8, 12, 0.5) 100%); }
   .tour__card .eyebrow { color: var(--color-gold); letter-spacing: 0.34em; }
   .tour__card h2 {
     font-family: var(--font-display);
@@ -854,7 +856,7 @@
     </div>
   </div>
   <div class="tour__stage" id="tourStage"></div>
-  <video class="tour__film" id="tourFilm" data-src="assets/video/tour-film.mp4" poster="assets/video/tour-film-poster.jpg" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <video class="tour__film" id="tourFilm" data-src="assets/video/tour-film.mp4" poster="assets/video/tour-film-poster.jpg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="tour__card tour__card--title" id="tourTitle">
     <span class="eyebrow">The Molteno Boutique Guesthouse</span>
     <h2>The Molteno<br>Experience</h2>
@@ -880,6 +882,6 @@
 
 <script src="js/shell.js?v=20270304"></script>
 <script src="js/main.js?v=20270303"></script>
-<script src="js/life-tour.js?v=20270336"></script>
+<script src="js/life-tour.js?v=20270337"></script>
 </body>
 </html>

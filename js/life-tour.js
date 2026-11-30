@@ -51,19 +51,18 @@
     const bars = Math.max(2, Math.ceil(seconds / (4 * BEAT)));
     return d.layout === "spread" ? Math.min(bars, 12) : bars;
   };
-  // The film clip plays first and last. Steps: intro film, title card, the photos, outro film, closing card.
+  // The film clip is the background of the title card and of the closing card.
   const filmEl = document.getElementById("tourFilm");
   const FILM_BEATS = 19;         // 8.7 seconds of film, rounded up to whole beats
-  const SB = 2;                  // index of the first photo step
-  const steps = [{ t: "intro", start: 0, beats: FILM_BEATS }, { t: "title", start: FILM_BEATS, beats: 8 }];
-  let cursor = FILM_BEATS + 8;
+  const SB = 1;                  // index of the first photo step
+  const steps = [{ t: "title", start: 0, beats: FILM_BEATS }];
+  let cursor = FILM_BEATS;
   data.forEach((d, i) => {
     const beats = barsFor(d) * 4;
     steps.push({ t: "slide", i, start: cursor, beats });
     cursor += beats;
   });
-  steps.push({ t: "outro", start: cursor, beats: FILM_BEATS });
-  steps.push({ t: "end", start: cursor + FILM_BEATS, beats: 0 });
+  steps.push({ t: "end", start: cursor, beats: 0 });
   const stepStart = (n) => beatTime(steps[n].start);
 
   const iconPause = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
@@ -318,7 +317,7 @@
     tour.classList.toggle("has-long", s.t === "slide" && isLong(data[s.i]));
     tour.classList.toggle("has-xlong", s.t === "slide" && !!data[s.i].title && textLen(data[s.i]) > 500);
     if (s.t === "slide" && slideEls[s.i]._mosaic) layoutMosaic(slideEls[s.i]);
-    const filmOn = s.t === "intro" || s.t === "outro";
+    const filmOn = s.t === "title" || s.t === "end";
     if (filmEl) {
       filmEl.classList.toggle("is-on", filmOn);
       if (filmOn) {
@@ -375,7 +374,7 @@
 
     segEls.forEach((seg, i) => {
       seg.classList.remove("is-active", "is-done");
-      if (s.t === "end" || s.t === "outro" || (s.t === "slide" && i < s.i)) seg.classList.add("is-done");
+      if (s.t === "end" || (s.t === "slide" && i < s.i)) seg.classList.add("is-done");
       if (s.t === "slide" && i === s.i) {
         void seg.offsetWidth;
         seg.classList.add("is-active");

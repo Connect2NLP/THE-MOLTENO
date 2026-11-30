@@ -143,6 +143,7 @@
       grid.className = "tour__spread";
       if ((d.photos || []).length + (d.extras || 0) === 3) grid.classList.add("tour__spread--three");
       if ((d.photos || []).length + (d.extras || 0) === 5) grid.classList.add("tour__spread--five");
+      if (d.feature) grid.classList.add("tour__spread--feature");
       img.className = "tour__main";
       grid.appendChild(img);
       let cellIndex = 0;

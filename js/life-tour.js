@@ -10,7 +10,8 @@
   const dataEl = document.getElementById("tourData");
   if (!openBtn || !tour || !dataEl) return;
 
-  const data = JSON.parse(dataEl.textContent);
+  // Slides marked "placeholder": true are held back until their photo is added.
+  const data = JSON.parse(dataEl.textContent).filter((d) => !d.placeholder);
   const stage = document.getElementById("tourStage");
   const caption = document.getElementById("tourCaption");
   const captionNo = document.getElementById("tourNo");
